@@ -6,7 +6,6 @@ load_dotenv()
 async def seed():
     from app.database import init_db
     from app.models.user import User, UserRole
-
     await init_db()
 
     users = [

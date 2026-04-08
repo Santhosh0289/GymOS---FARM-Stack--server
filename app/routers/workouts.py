@@ -1,43 +1,47 @@
 from fastapi import APIRouter, Depends
-from app.auth.dependencies import get_current_user
+from app.services.workout_service import workout_service
+from app.schemas.workout import WorkoutCreate
 from app.models.user import User
-from app.models.workout import Workout
-from pydantic import BaseModel
-from typing import Optional, List
-from datetime import datetime
+from app.auth.dependencies import get_current_user
 
 router = APIRouter(prefix="/api/workouts", tags=["workouts"])
 
-class ExerciseInput(BaseModel):
-    name: str
-    sets: Optional[int] = None
-    reps: Optional[int] = None
-    weight_kg: Optional[float] = None
-    duration_minutes: Optional[int] = None
-    notes: Optional[str] = None
-
-class WorkoutCreate(BaseModel):
-    title: str
-    date: datetime
-    exercises: List[ExerciseInput]
-    total_duration_minutes: Optional[int] = None
-    calories_burned: Optional[int] = None
-    notes: Optional[str] = None
 
 @router.get("/")
 async def get_my_workouts(current_user: User = Depends(get_current_user)):
-    workouts = await Workout.find(Workout.user.id == current_user.id).to_list()
-    return workouts
+    """Get all workouts for the current user"""
+    return await workout_service.get_my_workouts(current_user)
+
 
 @router.post("/")
-async def log_workout(data: WorkoutCreate, current_user: User = Depends(get_current_user)):
-    workout = Workout(user=current_user, **data.dict())
-    await workout.insert()
-    return {"message": "Workout logged", "id": str(workout.id)}
+async def log_workout(
+    data: WorkoutCreate, 
+    current_user: User = Depends(get_current_user)
+):
+    """Log a new workout"""
+    workout = await workout_service.log_workout(data, current_user)
+    return {
+        "message": "Workout logged successfully",
+        "id": str(workout.id),
+        "date": workout.date
+    }
+
 
 @router.delete("/{workout_id}")
-async def delete_workout(workout_id: str, current_user: User = Depends(get_current_user)):
-    workout = await Workout.get(workout_id)
-    if workout and str(workout.user.id) == str(current_user.id):
-        await workout.delete()
-    return {"message": "Deleted"}
+async def delete_workout(
+    workout_id: str, 
+    current_user: User = Depends(get_current_user)
+):
+    """Delete a workout"""
+    return await workout_service.delete_workout(workout_id, current_user)
+
+
+# Optional: Useful endpoint to get single workout
+@router.get("/{workout_id}")
+async def get_workout(
+    workout_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Get a specific workout by ID"""
+    workout = await workout_service.get_workout_by_id(workout_id, current_user)
+    return workout

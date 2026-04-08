@@ -1,67 +1,58 @@
-from fastapi import APIRouter, Depends, HTTPException
-from app.auth.dependencies import get_current_user, require_admin, require_trainer
+from fastapi import APIRouter, Depends
+from app.services.class_service import class_service
+from app.schemas.class_schedule import ClassCreate
 from app.models.user import User
-from app.models.class_schedule import ClassSchedule
-from app.models.booking import Booking, BookingType, BookingStatus
-from pydantic import BaseModel
-from typing import Optional
-from datetime import datetime
+from app.auth.dependencies import get_current_user, require_trainer
 
 router = APIRouter(prefix="/api/classes", tags=["classes"])
 
-class ClassCreate(BaseModel):
-    name: str
-    description: Optional[str] = None
-    category: str
-    start_time: datetime
-    end_time: datetime
-    capacity: int
-    location: Optional[str] = None
 
 @router.get("/")
 async def list_classes(current_user: User = Depends(get_current_user)):
-    classes = await ClassSchedule.find(ClassSchedule.is_cancelled == False).to_list()
-    return classes
+    """List all active classes"""
+    return await class_service.list_classes()
+
 
 @router.post("/")
-async def create_class(data: ClassCreate, current_user: User = Depends(require_trainer)):
-    new_class = ClassSchedule(trainer=current_user, **data.dict())
-    await new_class.insert()
-    return {"message": "Class created", "id": str(new_class.id)}
+async def create_class(
+    data: ClassCreate,
+    current_user: User = Depends(require_trainer)
+):
+    """Create a new class (Trainer only)"""
+    new_class = await class_service.create_class(data, current_user)
+    return {
+        "message": "Class created successfully",
+        "id": str(new_class.id)
+    }
+
 
 @router.post("/{class_id}/book")
-async def book_class(class_id: str, current_user: User = Depends(get_current_user)):
-    gym_class = await ClassSchedule.get(class_id)
-    if not gym_class:
-        raise HTTPException(status_code=404, detail="Class not found")
-    if gym_class.enrolled_count >= gym_class.capacity:
-        # Add to waitlist
-        gym_class.waitlist.append(str(current_user.id))
-        await gym_class.save()
-        booking = Booking(user=current_user, booking_type=BookingType.class_booking,
-                          reference_id=class_id, scheduled_at=gym_class.start_time,
-                          status=BookingStatus.waitlisted)
-    else:
-        gym_class.enrolled_count += 1
-        await gym_class.save()
-        booking = Booking(user=current_user, booking_type=BookingType.class_booking,
-                          reference_id=class_id, scheduled_at=gym_class.start_time)
-    await booking.insert()
-    return {"message": "Booking created", "status": booking.status}
+async def book_class(
+    class_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Book a class for current user"""
+    booking = await class_service.book_class(class_id, current_user)
+    return {
+        "message": "Booking created",
+        "booking_id": str(booking.id),
+        "status": booking.status
+    }
+
 
 @router.delete("/{class_id}/cancel-booking")
-async def cancel_booking(class_id: str, current_user: User = Depends(get_current_user)):
-    booking = await Booking.find_one(
-        Booking.user.id == current_user.id,
-        Booking.reference_id == class_id,
-        Booking.status == BookingStatus.confirmed
-    )
-    if not booking:
-        raise HTTPException(status_code=404, detail="Booking not found")
-    booking.status = BookingStatus.cancelled
-    await booking.save()
-    gym_class = await ClassSchedule.get(class_id)
-    if gym_class:
-        gym_class.enrolled_count = max(0, gym_class.enrolled_count - 1)
-        await gym_class.save()
-    return {"message": "Booking cancelled"}
+async def cancel_booking(
+    class_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Cancel user's own booking"""
+    return await class_service.cancel_booking(class_id, current_user)
+
+
+@router.post("/{class_id}/cancel")   # or use DELETE /classes/{class_id}
+async def cancel_class(
+    class_id: str,
+    current_user: User = Depends(require_trainer)
+):
+    """Cancel entire class (Trainer only)"""
+    return await class_service.cancel_class(class_id, current_user)

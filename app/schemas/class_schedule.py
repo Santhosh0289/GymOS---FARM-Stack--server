@@ -13,3 +13,12 @@ class ClassOut(BaseModel):
     enrolled_count: int
     location: Optional[str]
     is_cancelled: bool
+
+class ClassCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    category: str
+    start_time: datetime
+    end_time: datetime
+    capacity: int
+    location: Optional[str] = None

@@ -20,3 +20,9 @@ async def init_db():
             Subscription, ClassSchedule, Booking, Workout, Progress
         ]
     )
+
+async def close_db():
+    global client
+
+    if client:
+        client.close()

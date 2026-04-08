@@ -11,3 +11,15 @@ class UserOut(BaseModel):
     is_active: bool
     created_at: datetime
     profile_image: Optional[str] = None
+    
+class RegisterRequest(BaseModel):
+    name: str
+    email: EmailStr
+    password: str
+    role: UserRole = UserRole.member
+    invite_code: Optional[str] = None
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+    
