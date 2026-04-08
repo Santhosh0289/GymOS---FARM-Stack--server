@@ -10,6 +10,7 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 @router.get("/dashboard")
 async def admin_dashboard(admin: User = Depends(require_admin)):
+    print(admin.name, admin.email)
     total_members = await User.find(User.role == "member").count()
     total_trainers = await User.find(User.role == "trainer").count()
     active_subs = await Subscription.find(Subscription.status == SubscriptionStatus.active).count()

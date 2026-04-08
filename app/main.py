@@ -1,13 +1,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
-from app.database import init_db
+from app.database import init_db, close_db
 from app.routers import auth, members, trainers, classes, bookings, workouts, progress, memberships, admin
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db()
+    print("Database connected")
     yield
+    # Shutdown
+    await close_db()
+    print("Database disconnected")
 
 app = FastAPI(title="Fitness & Gym Management API", version="1.0.0", lifespan=lifespan)
 

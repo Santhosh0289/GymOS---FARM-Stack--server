@@ -20,3 +20,19 @@ class WorkoutOut(BaseModel):
     calories_burned: Optional[int]
     notes: Optional[str]
     created_at: datetime
+    
+class ExerciseInput(BaseModel):
+    name: str
+    sets: Optional[int] = None
+    reps: Optional[int] = None
+    weight_kg: Optional[float] = None
+    duration_minutes: Optional[int] = None
+    notes: Optional[str] = None
+
+class WorkoutCreate(BaseModel):
+    title: str
+    date: datetime
+    exercises: List[ExerciseInput]
+    total_duration_minutes: Optional[int] = None
+    calories_burned: Optional[int] = None
+    notes: Optional[str] = None

@@ -20,3 +20,11 @@ class SubscriptionOut(BaseModel):
     status: str
     amount_paid: float
     auto_renew: bool
+    
+class MembershipCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    price: float
+    duration_days: int
+    features: List[str] = []
+    max_classes_per_month: Optional[int] = None

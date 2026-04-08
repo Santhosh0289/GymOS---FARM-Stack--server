@@ -1,7 +1,7 @@
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
-    MONGO_URL: str = "mongodb://localhost:27017"
+    MONGO_URL: str = "mongodb+srv://mohanrajs2828:mohanrajs2828@cluster0.xargq.mongodb.net/?appName=Cluster0"
     DB_NAME: str = "gym_management"
     SECRET_KEY: str = "changeme"
     ALGORITHM: str = "HS256"
@@ -11,4 +11,4 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
 
-settings = Settings()
+settings = Settings()   

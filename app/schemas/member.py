@@ -11,3 +11,10 @@ class MemberOut(BaseModel):
     fitness_goals: Optional[List[str]]
     join_date: datetime
     notes: Optional[str]
+    
+class MemberProfileUpdate(BaseModel):
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    fitness_goals: Optional[List[str]] = None
+    health_conditions: Optional[List[str]] = None
+    emergency_contact: Optional[dict] = None
