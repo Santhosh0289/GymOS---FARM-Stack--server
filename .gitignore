@@ -1,15 +1,32 @@
-# Node
-node_modules/
-dist/
-build/
-
-# Python
+# Python cache
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Environment variables
 .env
 
 # Logs
 *.log
 
-# OS
+# Database (if local)
+*.db
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
 .DS_Store
+
+# Pytest cache
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/
